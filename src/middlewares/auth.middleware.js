@@ -15,8 +15,6 @@ export const verifyJWT = async(req,res,next)=>{
     
         const decodedToken =await jwt.verify(token,process.env.ACCESS_TOKEN_SECRET)
       
-    
-    
         const user =await User.findById(decodedToken?.id).select("-password -refreshToken")
     
         if(!user){
@@ -24,14 +22,11 @@ export const verifyJWT = async(req,res,next)=>{
                 message:"Failed to get user at auth"
             })
         }
-    
         req.user = user
-
         next()
     } catch (error) {
         console.log(error)
         return res.status(400).json({
-
             message:"Middleware Error"
         })
     }

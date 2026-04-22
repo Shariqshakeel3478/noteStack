@@ -111,7 +111,7 @@ return res.status(200).json({
 
 }
 
-const deleteNote =async (req,res)=>{
+const deleteNote =async(req,res)=>{
 
     const {id} = req.params
     if(!id){

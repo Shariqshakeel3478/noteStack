@@ -1,4 +1,5 @@
 import { User } from "../models/user.model.js";
+import jwt from 'jsonwebtoken'
 
 const getAccessandRefreshToken = async(userId)=>{
     
@@ -107,6 +108,50 @@ return res.status(200).cookie("accessToken",accessToken,options).cookie("refresh
 })
 
 
+
+
+
+}
+
+
+const refreshAccessToken = async(req,res)=>{
+    const token = req.cookies.refreshToken;
+
+    if(!token){
+       return res.status(400).json({
+            message:"Token not found"
+        })
+    }
+
+    const decodedToken =await jwt.verify(token,process.env.REFRESH_TOKEN_SECRET)
+if(!decodedToken){
+   return res.status(400).json({
+        message:"failed to decode the token"
+    })
+}
+
+const user = await User.findById(decodedToken._id)
+if(!user){
+    return res.status(400).json({
+        message:"Failed to get user"
+    })
+}
+
+if(user.refreshToken !== token){
+    return res.status(400).json({
+        message:"Invalid token"
+    })
+}
+
+const {accessToken,refreshToken} = getAccessandRefreshToken(decodedToken._id)
+
+user.refreshToken = refreshToken
+
+await user.save({validateBeforeSave:true})
+
+return res.status(200).cookie("AccessToken",accessToken).cookie("Refresh Token",refreshToken).json({
+    message:"Token refreshed"
+})
 
 
 
